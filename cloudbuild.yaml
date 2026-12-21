@@ -1,0 +1,32 @@
+# Submit only an unpacked, checked site bundle. This file has no trigger.
+# A private service requires a later, separate decision on public access.
+substitutions:
+  _REGION: us-central1
+  _REPOSITORY: vtium
+  _SERVICE: vtium-site
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args: ['build', '--network=none', '-t', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/site:$BUILD_ID', '.']
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ['push', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/site:$BUILD_ID']
+  - id: private-preview
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - '${_SERVICE}-preview'
+      - '--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/site:$BUILD_ID'
+      - '--region=${_REGION}'
+      - '--service-account=vtium-site-run@$PROJECT_ID.iam.gserviceaccount.com'
+      - '--no-allow-unauthenticated'
+      - '--min-instances=0'
+      - '--max-instances=2'
+      - '--port=8080'
+      - '--cpu=1'
+      - '--memory=256Mi'
+      - '--timeout=30s'
+options:
+  logging: CLOUD_LOGGING_ONLY

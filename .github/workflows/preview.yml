@@ -1,0 +1,45 @@
+name: Verify the static sites
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: node scripts/test.mjs
+      - name: Match the selected GitHub releases
+        run: node scripts/stage.mjs verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Prepare the runner for rustdoc and Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libudev-dev libxkbcommon-dev libsystemd-dev libseat-dev
+          npm ci --ignore-scripts
+          npx --no-install playwright install --with-deps chromium
+      - name: Build, route and browse both documentation trees and the download page
+        run: scripts/build
+      - name: Collect the checked public files and routing configuration
+        run: |
+          tar -czf target/preview.tar.gz Dockerfile .dockerignore .gcloudignore cloudbuild.yaml nginx pins.json releases.json target/public
+          cd target && sha256sum preview.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: website-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            target/preview.tar.gz
+            target/SHA256SUMS
+            target/screens/

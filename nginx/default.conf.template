@@ -1,0 +1,52 @@
+server_tokens off;
+absolute_redirect off;
+gzip on;
+gzip_vary on;
+gzip_min_length 512;
+gzip_types text/css text/javascript application/javascript application/json application/xml image/svg+xml;
+
+add_header X-Content-Type-Options nosniff always;
+add_header Referrer-Policy strict-origin-when-cross-origin always;
+add_header X-Frame-Options DENY always;
+add_header Cache-Control "public, max-age=0, must-revalidate" always;
+
+server {
+    listen ${PORT} default_server;
+    server_name _;
+    location = /healthz { return 200 "ok\n"; }
+    location / { return 404; }
+}
+
+server {
+    listen ${PORT};
+    server_name vtium.com www.vtium.com vtium.io www.vtium.io www.vtium.org;
+    return 302 https://vtium.org$request_uri;
+}
+
+server {
+    listen ${PORT};
+    server_name vtium.org;
+    root /srv/console;
+    location = /downloads/ { return 302 https://packages.vtium.org/; }
+    location / { try_files $uri $uri/ =404; }
+    error_page 404 /404.html;
+}
+
+server {
+    listen ${PORT};
+    server_name lib.vtium.org;
+    root /srv/library;
+    location ~ ^/vtium_(term|image|parse)/ { return 302 https://lib.vtium.org/api$request_uri; }
+    location / { try_files $uri $uri/ =404; }
+}
+
+server {
+    listen ${PORT};
+    server_name packages.vtium.org;
+    root /srv/packages;
+    location = / { try_files /index.html =404; }
+    location = /style.css { try_files $uri =404; }
+    location = /index.html { try_files $uri =404; }
+    location = /releases.json { try_files $uri =404; }
+    location / { return 404; }
+}

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+tls=$(mktemp -d)
+export TEST_CERT=$tls/local.crt TEST_KEY=$tls/local.key
+id=$(docker run -d --pull=never --rm --cap-drop ALL --security-opt no-new-privileges \
+    --read-only --tmpfs /tmp:rw,noexec,nosuid -p 127.0.0.1::8080 "${1:-vtium-site:preview}")
+trap 'rm -f "$TEST_CERT" "$TEST_KEY"; rmdir "$tls"; docker stop -t 1 "$id" >/dev/null' EXIT
+port=$(docker port "$id" 8080/tcp | cut -d: -f2)
+curl -fsS --retry 6 --retry-connrefused --max-time 4 "http://127.0.0.1:$port/healthz"
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
+    -keyout "$TEST_KEY" -out "$TEST_CERT" 2>/dev/null
+node scripts/browser.cjs "$port"

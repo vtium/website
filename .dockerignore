@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!nginx/
+!nginx/nginx.conf
+!nginx/default.conf.template
+!target/
+!target/public/
+!target/public/**

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+image=${1:-vtium-site:preview}
+docker run -i --pull=never --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid --cap-drop ALL --security-opt no-new-privileges \
+    -e PORT=8181 "$image" /bin/sh -es <<'CHECK'
+# The standard entrypoint renders templates for nginx commands only.
+/docker-entrypoint.sh nginx -t
+nginx
+check() {
+    actual=$(curl -sS --retry 4 --retry-connrefused --max-time 4 -o /dev/null -H "Host: $1" \
+        -w '%{http_code}:%{redirect_url}' "http://127.0.0.1:8181$2")
+    if [ "$actual" != "$3" ]; then
+        echo "Unexpected $1$2, got $actual, expected $3" >&2
+        exit 1
+    fi
+    echo "OK $1$2"
+}
+for host in www.vtium.org vtium.io www.vtium.io vtium.com www.vtium.com; do
+    check "$host" '/try-in-browser/?ref=a%2Fb&lang=en' '302:https://vtium.org/try-in-browser/?ref=a%2Fb&lang=en'
+done
+check unknown.invalid / '404:'
+check unknown.invalid /healthz '200:'
+check vtium.org /downloads/ '302:https://packages.vtium.org/'
+for path in / /try-in-browser/ /api/getting-started/ /api/vtium_term/struct.Terminal.html /sitemap.xml /search.json /install/; do
+    check vtium.org "$path" '200:'
+done
+check vtium.org /no-such-page/ '404:'
+check lib.vtium.org /vtium_term/struct.Terminal.html '302:https://lib.vtium.org/api/vtium_term/struct.Terminal.html'
+for path in / /guide.html /api/vtium_term/struct.Terminal.html; do check lib.vtium.org "$path" '200:'; done
+for path in / /style.css /releases.json; do check packages.vtium.org "$path" '200:'; done
+for path in /debian/dists/trixie/InRelease /arch/x86_64/vtium.db /private.key /test.deb /index.html.bad; do
+    check packages.vtium.org "$path" '404:'
+done
+curl -fsS -H 'Host: vtium.org' http://127.0.0.1:8181/ | grep -F 'rel="canonical" href="https://vtium.org/"' >/dev/null
+curl -fsS -H 'Host: packages.vtium.org' http://127.0.0.1:8181/ | grep -F 'https://github.com/vtium/vtium-demo/releases/download/' >/dev/null
+CHECK

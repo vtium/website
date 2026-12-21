@@ -1,0 +1,85 @@
+// Exercise the production host names against a loopback container without DNS.
+const {chromium} = require('playwright')
+const assert = require('node:assert/strict')
+const {mkdirSync} = require('node:fs')
+const {request} = require('node:http')
+const https = require('node:https')
+const {readFileSync} = require('node:fs')
+const {createHash, X509Certificate} = require('node:crypto')
+
+const port = Number(process.argv[2])
+assert.ok(Number.isSafeInteger(port) && port > 0 && port < 65536)
+const demo = process.env.CHECK_DEMO === '1'
+const local = ['vtium.org','www.vtium.org','vtium.io','www.vtium.io','vtium.com','www.vtium.com','lib.vtium.org','packages.vtium.org']
+const failures = []
+async function run() {
+  const cert = readFileSync(process.env.TEST_CERT)
+  const pin = createHash('sha256').update(new X509Certificate(cert).publicKey.export({type:'spki',format:'der'})).digest('base64')
+  const server = https.createServer({cert,key:readFileSync(process.env.TEST_KEY)},(req,res) => {
+    if (!local.includes(req.headers.host)) return res.writeHead(400).end()
+    const proxy = request({hostname:'127.0.0.1',port,path:req.url,headers:{Host:req.headers.host}},response=>{
+      if (response.statusCode >= 400 && req.url !== '/favicon.ico') failures.push(req.url)
+      res.writeHead(response.statusCode,response.headers)
+      response.pipe(res)
+    })
+    proxy.on('error',err=>{failures.push(err.message); res.writeHead(502).end()})
+    proxy.end()
+  })
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  server.unref()
+  const rules = local.map(name=>'MAP '+name+':443 127.0.0.1:'+server.address().port)
+  if (demo) rules.push('EXCLUDE vtium.github.io')
+  rules.push('MAP * ~NOTFOUND')
+  const browser = await chromium.launch({headless:process.env.INTERACTIVE !== '1',executablePath:process.env.CHROMIUM || undefined,args:[
+    '--no-proxy-server','--host-resolver-rules='+rules.join(', '),'--ignore-certificate-errors-spki-list='+pin
+  ]})
+  try {
+    mkdirSync('target/screens',{recursive:true})
+    const context = await browser.newContext({serviceWorkers:'block',viewport:{width:1360,height:960}})
+    const page = await context.newPage()
+    page.setDefaultTimeout(12000)
+    page.on('pageerror',e=>failures.push(e.message))
+    page.on('requestfailed',req=>{if (req.url().startsWith('https://vtium.github.io/')) console.error('Demo request failed',req.failure()?.errorText)})
+    await page.goto('https://www.vtium.io/?via=test')
+    assert.equal(page.url(),'https://vtium.org/?via=test')
+    await page.locator('h1').first().waitFor()
+    await page.screenshot({path:'target/screens/console.png'})
+    await page.locator('.md-search__button').click()
+    const search = page.locator('input[placeholder="Search"]:visible').first()
+    await search.fill('Cullet')
+    await page.locator('a:visible').filter({hasText:/Cullet/}).first().waitFor()
+    await page.keyboard.press('Escape')
+    await page.getByRole('link',{name:'Downloads',exact:true}).first().click()
+    assert.equal(page.url(),'https://packages.vtium.org/')
+    assert.equal(await page.locator('section a[href^="https://github.com/vtium/"]').count(),6)
+    await page.screenshot({path:'target/screens/downloads.png',fullPage:true})
+    await page.setViewportSize({width:390,height:844})
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
+    await page.screenshot({path:'target/screens/mobile.png',fullPage:true})
+    await page.setViewportSize({width:1360,height:960})
+    await page.getByRole('link',{name:'Rust library'}).click()
+    await page.screenshot({path:'target/screens/library.png'})
+    await page.locator('a[href="api/vtium_term/struct.Terminal.html"]').first().click()
+    await page.getByRole('heading',{name:/Terminal/}).first().waitFor()
+    await page.locator('a.src').first().click()
+    assert.ok(page.url().includes('/api/src/'))
+    await page.goto('https://vtium.org/try-in-browser/')
+    assert.equal(await page.locator('iframe').count(),0)
+    if (demo) {
+      await page.locator('#vtium-demo-load').click()
+      const frame = page.frameLocator('#vtium-demo-frame iframe')
+      const start = frame.getByRole('button',{name:/Start the demo/i}).first()
+      await start.waitFor({timeout:45000})
+      await start.click({trial:true,timeout:30000})
+      await page.screenshot({path:'target/screens/demo.png'})
+    }
+    assert.deepEqual(failures,[])
+    console.log('Browser checks passed. Live GitHub Pages iframe checked:',demo)
+    if (process.env.INTERACTIVE === '1') {
+      await page.goto('https://vtium.org/')
+      console.log('Close the preview window to stop nginx.')
+      await new Promise(resolve=>page.once('close',resolve))
+    }
+  } finally { await browser.close();server.close() }
+}
+run().catch(error=>{console.error(error);process.exitCode=1})

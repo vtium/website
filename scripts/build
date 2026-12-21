@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# A clean CI build starts with the two revision pins. No release credentials are needed.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p target
+work=$(mktemp -d "$PWD/target/inputs.XXXXXXXX")
+fetch() {
+    local dir=$1 repo=$2 pin
+    pin=$(jq -er --arg id "$dir" '.[$id] | select(test("^[0-9a-f]{40}$"))' pins.json)
+    git init -q "$work/$dir"
+    git -C "$work/$dir" fetch --quiet --depth=1 "https://github.com/vtium/$repo.git" "$pin"
+    git -C "$work/$dir" checkout -q --detach "$pin"
+    test "$(git -C "$work/$dir" rev-parse HEAD)" = "$pin"
+}
+fetch console vtium
+fetch library libvtium-docs
+make -C "$work/console" site
+python3 -m venv "$work/venv"
+"$work/venv/bin/pip" install --require-hashes -r "$work/library/requirements.txt"
+PATH="$work/venv/bin:$PATH" "$work/library/build"
+node scripts/stage.mjs stage "$work/console" "$work/library"
+docker build --network=none -t vtium-site:preview .
+scripts/check
+scripts/browser
