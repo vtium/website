@@ -19,7 +19,7 @@ for host in www.vtium.org vtium.io www.vtium.io vtium.com www.vtium.com; do
     check "$host" '/try-in-browser/?ref=a%2Fb&lang=en' '302:https://vtium.org/try-in-browser/?ref=a%2Fb&lang=en'
 done
 check unknown.invalid / '404:'
-check unknown.invalid /healthz '200:'
+check unknown.invalid /site-health '200:'
 check vtium.org /downloads/ '302:https://packages.vtium.org/'
 for path in / /try-in-browser/ /api/getting-started/ /api/vtium_term/struct.Terminal.html /sitemap.xml /search.json /install/; do
     check vtium.org "$path" '200:'
