@@ -46,6 +46,10 @@ async function run() {
     await page.screenshot({path:'target/screens/console.png'})
     const about = page.locator('article')
     assert.equal(await about.locator('img[src*="showcase/"]').count(),0)
+    const welcome = about.locator('img[src$="figures/welcome.png"]')
+    assert.equal(await welcome.count(),1)
+    assert.ok(await welcome.evaluate(img => img.naturalWidth > 0 && img.alt.includes('prompt')))
+    assert.equal(await page.locator('iframe').count(),0)
     for (const dest of ['try-in-browser/','install/','https://github.com/vtium/vtium',
       'https://packages.vtium.org/','https://lib.vtium.org/','https://aur.archlinux.org/packages/vtium']) {
       assert.equal(await about.locator('a[href="'+dest+'"]').count(),1,dest)
