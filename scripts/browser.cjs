@@ -44,6 +44,13 @@ async function run() {
     assert.equal(page.url(),'https://vtium.org/?via=test')
     await page.locator('h1').first().waitFor()
     await page.screenshot({path:'target/screens/console.png'})
+    const about = page.locator('article')
+    assert.equal(await about.locator('img[src*="showcase/"]').count(),0)
+    for (const dest of ['try-in-browser/','install/','https://github.com/vtium/vtium',
+      'https://packages.vtium.org/','https://lib.vtium.org/','https://aur.archlinux.org/packages/vtium']) {
+      assert.equal(await about.locator('a[href="'+dest+'"]').count(),1,dest)
+    }
+    assert.equal(await page.locator('.md-sidebar:visible .md-nav__link:visible').count(),0)
     // A nested index can silently replace the tab's intended landing page.
     const tabs = page.locator('.md-tabs__link')
     assert.deepEqual(await tabs.evaluateAll(links => links.map(a => [a.textContent.trim(), a.pathname])), [
@@ -51,6 +58,10 @@ async function run() {
       ['Linux','/concepts/start-up/'], ['Features','/features/'], ['Terminal API','/home/language/'],
       ['Help','/troubleshooting/'], ['For contributors','/architecture/']
     ])
+    await tabs.filter({hasText:'Features'}).click()
+    for (const dest of ['showcase/','why-vtium/','vtium-in-depth/','concepts/suite/']) {
+      assert.ok(await page.locator('.md-sidebar--primary a[href$="'+dest+'"]').first().isVisible(),dest)
+    }
     await tabs.filter({hasText:'Terminal API'}).click()
     const families = page.locator('article a[href*="sequences/#"]')
     assert.deepEqual(await families.evaluateAll(links => links.map(a => a.hash)), [
@@ -60,6 +71,8 @@ async function run() {
     await page.locator('h2#csi-sequences').waitFor()
     await page.setViewportSize({width:390,height:844})
     await page.goto('https://vtium.org/')
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
+    await page.screenshot({path:'target/screens/about-mobile.png',fullPage:true})
     await page.locator('label[for="__drawer"].md-header__button').click()
     await page.locator('nav.md-nav--primary > .md-nav__list > li > label').filter({hasText:'Help'}).first().click()
     await page.locator('a.md-nav__link[href$="get-a-usable-console-back/"]').first().click()
@@ -71,7 +84,7 @@ async function run() {
     await search.fill('Cullet')
     await page.locator('a:visible').filter({hasText:/Cullet/}).first().waitFor()
     await page.keyboard.press('Escape')
-    await page.getByRole('link',{name:'Downloads',exact:true}).first().click()
+    await about.locator('a[href="https://packages.vtium.org/"]').click()
     assert.equal(page.url(),'https://packages.vtium.org/')
     assert.equal(await page.locator('section a[href^="https://github.com/vtium/"]').count(),6)
     await page.screenshot({path:'target/screens/downloads.png',fullPage:true})
