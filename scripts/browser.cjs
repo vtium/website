@@ -44,6 +44,28 @@ async function run() {
     assert.equal(page.url(),'https://vtium.org/?via=test')
     await page.locator('h1').first().waitFor()
     await page.screenshot({path:'target/screens/console.png'})
+    // A nested index can silently replace the tab's intended landing page.
+    const tabs = page.locator('.md-tabs__link')
+    assert.deepEqual(await tabs.evaluateAll(links => links.map(a => [a.textContent.trim(), a.pathname])), [
+      ['About VTium','/'], ['Install','/install/'], ['Configuration','/configure/'],
+      ['Linux','/concepts/start-up/'], ['Features','/features/'], ['Terminal API','/home/language/'],
+      ['Help','/troubleshooting/'], ['For contributors','/architecture/']
+    ])
+    await tabs.filter({hasText:'Terminal API'}).click()
+    const families = page.locator('article a[href*="sequences/#"]')
+    assert.deepEqual(await families.evaluateAll(links => links.map(a => a.hash)), [
+      '#control-characters', '#esc-sequences', '#csi-sequences', '#osc-strings', '#dcs-strings', '#apc-strings'
+    ])
+    await families.filter({hasText:'CSI sequences'}).click()
+    await page.locator('h2#csi-sequences').waitFor()
+    await page.setViewportSize({width:390,height:844})
+    await page.goto('https://vtium.org/')
+    await page.locator('label[for="__drawer"].md-header__button').click()
+    await page.locator('nav.md-nav--primary > .md-nav__list > li > label').filter({hasText:'Help'}).first().click()
+    await page.locator('a.md-nav__link[href$="get-a-usable-console-back/"]').first().click()
+    assert.equal(page.url(),'https://vtium.org/get-a-usable-console-back/')
+    await page.setViewportSize({width:1360,height:960})
+    await page.goto('https://vtium.org/')
     await page.locator('.md-search__button').click()
     const search = page.locator('input[placeholder="Search"]:visible').first()
     await search.fill('Cullet')
