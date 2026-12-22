@@ -116,7 +116,7 @@ def stage(root, site):
         out = site / 'packages' / 'apt' / name
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(data)
-        config.append(f'location = /apt/{name} {{ add_header Cache-Control "no-cache"; try_files $uri =404; }}')
+        config.append(f'location = /apt/{name} {{ try_files $uri =404; }}')
     for name, (url, _) in sorted(routes.items()):
         config.append(f'location = /apt/{name} {{ return 302 {url}; }}')
     (site / 'apt.conf').write_text('\n'.join(config) + '\n')
