@@ -11,6 +11,21 @@ This repository builds a local nginx preview of the console documentation, libra
 
 The console, library, and demo stay on GitHub Pages during review. The embedded demo loads from GitHub Pages when you click its button. The browser contacts GitHub directly for downloads. The nginx image excludes the release archives. Package indexes and subscription commands stay unavailable until the corresponding native clients pass.
 
+## Stage APT metadata
+
+The site has no APT routes until a reviewed snapshot is present. The [Debian recipe](https://github.com/vtium/vtium-debian/blob/main/apt.md) prepares one directory per suite from verified release assets. Sign each Release on the trusted release machine. Copy only the following files under `packages/apt/SUITE/`, with the same paths for each of `trixie`, `noble` and `resolute`.
+
+- `vtium-SUITE.sources` contains the repository address and its public key.
+- `dists/SUITE/InRelease` contains the signed index hashes and validity period.
+- `dists/SUITE/main/binary-amd64/Packages` and `Packages.gz` describe the approved pair.
+- `routes.tsv` maps the two native paths to the GitHub release assets and records their SHA-256 digests.
+
+Run `python3 -B scripts/test_apt.py` with GnuPG and gpgv. The build checks the source against the pinned public key, verifies the signature, dates, hashes and package names, and generates exact nginx locations. The container serves metadata and redirects package requests to the corresponding immutable releases. Unknown paths return 404. No package archive or signing credential belongs in this repository.
+
+Before replacing a package version, append the old routes to `packages/apt-history.tsv` with the suite and a tab before each row. Keep those rows for clients with cached indexes. Check the previous and new routes in the preview. Renew the signed metadata before expiry even if the package version stays the same. The build refuses an expired snapshot. Keep the previous revision available for rollback within its validity period.
+
+Test the public routes with each native client before advertising a source on the download page. Check the fingerprint, refresh with strict error handling, install by name, upgrade and remove the packages. Verify rejection of a wrong key and changed bytes in the isolated preview.
+
 ## Build and inspect
 
 Use Linux with Docker, Bash, Git, GitHub CLI, jq, curl, OpenSSL, Node.js 22 or later, npm, Python 3.12 with venv, GNU Make, and Rust through rustup. Install the development files for libudev, libxkbcommon, libsystemd, and libseat. The [workflow](.github/workflows/preview.yml) lists Ubuntu package names.

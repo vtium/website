@@ -119,6 +119,7 @@ function stage(consoleDir,libraryDir) {
   copyFileSync('releases.json',tmp + '/packages/releases.json')
   writeFileSync(tmp + '/packages/index.html',read('packages/index.html')
     .replaceAll('@TAG@',pins.release).replace('@VM@',cards.slice(0,3).join('\n')).replace('@SRC@',cards.slice(3).join('\n')))
+  execFileSync('python3', ['-B', 'scripts/apt_site.py', tmp], {stdio: 'inherit'})
   const old = existsSync('target/public')
   if (old) renameSync('target/public',tmp + '-previous')
   try { renameSync(tmp,'target/public') }
