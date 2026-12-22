@@ -33,3 +33,12 @@ assert.deepEqual(keys.map(([,family,key]) => [family,key]), [
   ['Debian and Ubuntu', '4111C82BF418862DA67D0FDCF2011DB95923FD48'],
   ['Fedora and openSUSE', 'B379F20FDAE63904BBCA98459488D5B384A02A08']
 ])
+
+const native = page.match(/<section aria-label="Linux packages">([\s\S]*?)<\/section>/)
+assert.ok(native, 'Missing Linux package links')
+assert.deepEqual([...native[1].matchAll(/<a href="([^"]+)">([^<]+)/g)].map(([,url,label]) => [label,url]), [
+  ['Arch Linux', 'https://github.com/vtium/vtium-arch/releases/tag/arch-x86_64-v0.1.0-alpha.18-2'],
+  ['Debian 13', 'https://github.com/vtium/vtium-debian/releases/tag/debian-trixie-amd64-v0.1.0-alpha.18-1'],
+  ['Ubuntu 24.04 LTS', 'https://github.com/vtium/vtium-debian/releases/tag/ubuntu-noble-amd64-v0.1.0-alpha.18-1'],
+  ['Ubuntu 26.04 LTS', 'https://github.com/vtium/vtium-debian/releases/tag/ubuntu-resolute-amd64-v0.1.0-alpha.18-1']
+])
