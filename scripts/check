@@ -28,7 +28,14 @@ check vtium.org /no-such-page/ '404:'
 check lib.vtium.org /vtium_term/struct.Terminal.html '302:https://lib.vtium.org/api/vtium_term/struct.Terminal.html'
 for path in / /guide.html /api/vtium_term/struct.Terminal.html; do check lib.vtium.org "$path" '200:'; done
 for path in / /style.css /releases.json; do check packages.vtium.org "$path" '200:'; done
-for path in /debian/dists/trixie/InRelease /arch/x86_64/vtium.db /private.key /test.deb /index.html.bad; do
+for suite in trixie noble resolute; do
+    result='404:'
+    if [ -f "/srv/packages/apt/vtium-$suite.sources" ]; then result='200:'; fi
+    for path in "vtium-$suite.sources" "dists/$suite/InRelease" "dists/$suite/main/binary-amd64/Packages" "dists/$suite/main/binary-amd64/Packages.gz"; do
+        check packages.vtium.org "/apt/$path" "$result"
+    done
+done
+for path in /apt.conf /apt/routes.tsv /apt/pool/missing.deb /apt/dists/trixie/Release /debian/dists/trixie/InRelease /arch/x86_64/vtium.db /private.key /test.deb /index.html.bad; do
     check packages.vtium.org "$path" '404:'
 done
 curl -fsS -H 'Host: vtium.org' http://127.0.0.1:8181/ | grep -F 'rel="canonical" href="https://vtium.org/"' >/dev/null
