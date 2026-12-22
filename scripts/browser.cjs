@@ -91,7 +91,11 @@ async function run() {
     await about.locator('a[href="https://packages.vtium.org/"]').click()
     assert.equal(page.url(),'https://packages.vtium.org/')
     assert.equal(await page.locator('section:not([aria-label="Linux packages"]) a[href^="https://github.com/vtium/"]').count(),6)
-    assert.equal(await page.getByRole('region',{name:'Linux packages'}).getByRole('link').count(),4)
+    assert.deepEqual(await page.locator('section a strong').allTextContents(),[
+      'QEMU / KVM','VirtualBox / VMware','VM checksums',
+      'Source archive','Rust dependencies','Source checksums'
+    ])
+    assert.equal(await page.getByRole('region',{name:'Linux packages'}).getByRole('link').count(),6)
     await page.screenshot({path:'target/screens/downloads.png',fullPage:true})
     await page.setViewportSize({width:390,height:844})
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
