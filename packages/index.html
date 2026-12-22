@@ -15,15 +15,23 @@
 <main>
 <p class="version">@TAG@</p>
 <h1>Download VTium</h1>
-<p class="lead">Try the Linux console in a virtual machine or build it from source. GitHub hosts the release files.</p>
+<p class="lead">Try the console in a virtual machine, download Linux packages or build from source.</p>
 <h2>Virtual machines</h2>
 <p>Both x86-64 images keep your changes across reboots. <a href="https://vtium.org/try-in-browser/#try-the-downloadable-vm">Start the VM</a> or <a href="https://vtium.github.io/vtium-demo/">try the browser demo</a>.</p>
 <section aria-label="Virtual machine downloads">@VM@</section>
 <h2>Build from source</h2>
 <p>Use the matching dependencies for an offline build. See the <a href="https://vtium.org/install/">installation guide</a>.</p>
 <section aria-label="Source downloads">@SRC@</section>
-<h2>Package managers</h2>
-<p>Arch users can <a href="https://vtium.org/express-setup/">build from the AUR</a>. Project binary repositories are still in testing. There is no subscription URL to add yet.</p>
+<h2 id="packages">Linux packages for x86-64</h2>
+<p>Choose your distribution and download both packages. Each release explains how to check the signatures against the <a href="#signing-keys">signing keys</a>. These are direct downloads. They do not subscribe your machine to updates.</p>
+<p>The console needs Linux 6.12 or later. Check <code>uname -r</code> first, especially on Ubuntu 24.04. Installation can enable VTium on free virtual terminals at the next boot.</p>
+<section aria-label="Linux packages">
+<a href="https://github.com/vtium/vtium-arch/releases/tag/arch-x86_64-v0.1.0-alpha.18-2">Arch Linux<span>pacman · revision 2 ↗</span></a>
+<a href="https://github.com/vtium/vtium-debian/releases/tag/debian-trixie-amd64-v0.1.0-alpha.18-1">Debian 13<span>trixie · revision 1 ↗</span></a>
+<a href="https://github.com/vtium/vtium-debian/releases/tag/ubuntu-noble-amd64-v0.1.0-alpha.18-1">Ubuntu 24.04 LTS<span>noble · revision 1 ↗</span></a>
+<a href="https://github.com/vtium/vtium-debian/releases/tag/ubuntu-resolute-amd64-v0.1.0-alpha.18-1">Ubuntu 26.04 LTS<span>resolute · revision 1 ↗</span></a>
+</section>
+<p>Arch users can also <a href="https://vtium.org/express-setup/">build from the AUR</a>.</p>
 <h2 id="signing-keys">Package signing keys</h2>
 <p>Use these fingerprints to check the OpenPGP keys in the packaging repositories on GitHub. Run <code>gpg --show-keys --fingerprint FILE</code> on the downloaded public key. Ignore spaces when comparing fingerprints. If any digit or letter differs, stop before importing the key.</p>
 <dl>
@@ -35,6 +43,6 @@
 <dd><code>B379F20FDAE63904BBCA98459488D5B384A02A08</code></dd>
 </dl>
 </main>
-<footer>Check your download against the corresponding SHA256SUMS file. <a href="/releases.json">File names and digests</a></footer>
+<footer>Check your download against the corresponding SHA256SUMS file. <a href="/releases.json">VM and source file digests</a></footer>
 </body>
 </html>
