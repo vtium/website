@@ -40,5 +40,7 @@ assert.deepEqual([...native[1].matchAll(/<a href="([^"]+)">([^<]+)/g)].map(([,ur
   ['Arch Linux', 'https://github.com/vtium/vtium-arch/releases/tag/arch-x86_64-v0.1.0-alpha.18-2'],
   ['Debian 13', 'https://github.com/vtium/vtium-debian/releases/tag/debian-trixie-amd64-v0.1.0-alpha.18-1'],
   ['Ubuntu 24.04 LTS', 'https://github.com/vtium/vtium-debian/releases/tag/ubuntu-noble-amd64-v0.1.0-alpha.18-1'],
-  ['Ubuntu 26.04 LTS', 'https://github.com/vtium/vtium-debian/releases/tag/ubuntu-resolute-amd64-v0.1.0-alpha.18-1']
+  ['Ubuntu 26.04 LTS', 'https://github.com/vtium/vtium-debian/releases/tag/ubuntu-resolute-amd64-v0.1.0-alpha.18-1'],
+  ['Fedora 44', 'https://github.com/vtium/vtium-rpm/releases/tag/fedora-44-x86_64-v0.1.0-alpha.18-1'],
+  ['openSUSE Tumbleweed', 'https://github.com/vtium/vtium-rpm/releases/tag/tumbleweed-x86_64-v0.1.0-alpha.18-1']
 ])
