@@ -24,6 +24,16 @@
 <section aria-label="Source downloads">@SRC@</section>
 <h2>Package managers</h2>
 <p>Arch users can <a href="https://vtium.org/express-setup/">build from the AUR</a>. Project binary repositories are still in testing. There is no subscription URL to add yet.</p>
+<h2 id="signing-keys">Package signing keys</h2>
+<p>Use these fingerprints to check the OpenPGP keys in the packaging repositories on GitHub. Run <code>gpg --show-keys --fingerprint FILE</code> on the downloaded public key. Ignore spaces when comparing fingerprints. If any digit or letter differs, stop before importing the key.</p>
+<dl>
+<dt>Arch Linux</dt>
+<dd><code>83D79080661E7F5635B09B93C01E523F29C7FE8E</code></dd>
+<dt>Debian and Ubuntu</dt>
+<dd><code>4111C82BF418862DA67D0FDCF2011DB95923FD48</code></dd>
+<dt>Fedora and openSUSE</dt>
+<dd><code>B379F20FDAE63904BBCA98459488D5B384A02A08</code></dd>
+</dl>
 </main>
 <footer>Check your download against the corresponding SHA256SUMS file. <a href="/releases.json">File names and digests</a></footer>
 </body>

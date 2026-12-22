@@ -23,3 +23,6 @@ section a:hover,section a:focus-visible {border-color:var(--accent)}
 section span {font:.88rem/1.6 monospace;overflow-wrap:anywhere}
 small {margin-top:auto;color:var(--fg)}
 footer {border-top:1px solid var(--rule);border-bottom:0}
+dt {font-weight:600}
+dd {margin:0 0 1rem;color:var(--dim);overflow-wrap:anywhere;font-size:clamp(.8rem,3.5vw,1rem)}
+p code {display:inline-block;font-size:.9rem}
