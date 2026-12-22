@@ -111,8 +111,6 @@ function stage(consoleDir,libraryDir) {
   mkdirSync('target',{recursive:true})
   const tmp = mkdtempSync('target/staging-')
   for (const [id,dir] of Object.entries(inputs)) copyTree(join(dir,'target/site'),join(tmp,id))
-  addOnce(tmp + '/console/index.html','Demo instructions</a>',
-    ' <a class="md-button" href="https://packages.vtium.org/">Downloads</a> <a class="md-button" href="https://lib.vtium.org/">Rust library</a>')
   addOnce(tmp + '/library/index.html','<nav>','<a href="https://vtium.org/">Console</a>')
   const cards = files.map(f => '<a href="' + f.url + '"><strong>' + f.label + '</strong><span>' + f.name +
     '</span><small>' + (f.size > 1024 ? (f.size/1048576).toFixed(1)+' MiB' : f.size+' bytes') + ' ↗</small></a>')

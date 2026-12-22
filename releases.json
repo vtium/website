@@ -2,43 +2,43 @@
   {
     "repo": "vtium-demo",
     "name": "vtium-demo-vm-x86_64-qemu.zip",
-    "url": "https://github.com/vtium/vtium-demo/releases/download/v0.1.0-alpha.17/vtium-demo-vm-x86_64-qemu.zip",
-    "size": 215540798,
-    "sha256": "6856c386a91cf5210edd64c1cc3ce37574fa526c02bfac170c2355f3f97de296"
+    "url": "https://github.com/vtium/vtium-demo/releases/download/v0.1.0-alpha.18/vtium-demo-vm-x86_64-qemu.zip",
+    "size": 215409725,
+    "sha256": "7e609fdeb60f00954e0eeeacda4632e671b62ec2b7d919bc2ac08a5be845dde2"
   },
   {
     "repo": "vtium-demo",
     "name": "vtium-demo-vm-x86_64.ova",
-    "url": "https://github.com/vtium/vtium-demo/releases/download/v0.1.0-alpha.17/vtium-demo-vm-x86_64.ova",
-    "size": 206356480,
-    "sha256": "d11016f0578738e60398b9c31e1336f208b69bc3dbb1fa6442d1d8fef3bface2"
+    "url": "https://github.com/vtium/vtium-demo/releases/download/v0.1.0-alpha.18/vtium-demo-vm-x86_64.ova",
+    "size": 206417920,
+    "sha256": "efc9fb0caf42fc1447725a7bc7adfc8b56edd0333e61d31bd567c94ca2c528cf"
   },
   {
     "repo": "vtium-demo",
     "name": "SHA256SUMS-vm",
-    "url": "https://github.com/vtium/vtium-demo/releases/download/v0.1.0-alpha.17/SHA256SUMS-vm",
+    "url": "https://github.com/vtium/vtium-demo/releases/download/v0.1.0-alpha.18/SHA256SUMS-vm",
     "size": 187,
-    "sha256": "c794033a08a761ab408f6dd9f5cf6915f5564a8a7e40d9e675586c3cbb8b627e"
+    "sha256": "d2105ec8f1dbd3641adf65ecdf287d46f75bcc2b8b71cda2940e8ba43cbc76ec"
   },
   {
     "repo": "vtium",
-    "name": "vtium-0.1.0-alpha.17.tar.gz",
-    "url": "https://github.com/vtium/vtium/releases/download/v0.1.0-alpha.17/vtium-0.1.0-alpha.17.tar.gz",
-    "size": 45079116,
-    "sha256": "8e637ba3410c4e7772d5304feedaa85ff267db493b77f91b064d627672817334"
+    "name": "vtium-0.1.0-alpha.18.tar.gz",
+    "url": "https://github.com/vtium/vtium/releases/download/v0.1.0-alpha.18/vtium-0.1.0-alpha.18.tar.gz",
+    "size": 51364640,
+    "sha256": "54a441f25798e95ed198cfd1eb04ae220a8e85a98db0679dd35a19b8fbaea133"
   },
   {
     "repo": "vtium",
-    "name": "vtium-0.1.0-alpha.17-vendor.tar.zst",
-    "url": "https://github.com/vtium/vtium/releases/download/v0.1.0-alpha.17/vtium-0.1.0-alpha.17-vendor.tar.zst",
-    "size": 18492691,
-    "sha256": "a2e467572a1f9c9b1f9f42d66d3e644e7c8d1dc628cf69607b475021f4ae1f2c"
+    "name": "vtium-0.1.0-alpha.18-vendor.tar.zst",
+    "url": "https://github.com/vtium/vtium/releases/download/v0.1.0-alpha.18/vtium-0.1.0-alpha.18-vendor.tar.zst",
+    "size": 18478172,
+    "sha256": "1c891a1f30be96ba047326c497714239877e95056d75a9cb610bd60e5bb774d3"
   },
   {
     "repo": "vtium",
     "name": "SHA256SUMS",
-    "url": "https://github.com/vtium/vtium/releases/download/v0.1.0-alpha.17/SHA256SUMS",
+    "url": "https://github.com/vtium/vtium/releases/download/v0.1.0-alpha.18/SHA256SUMS",
     "size": 500,
-    "sha256": "30392b2e2070114446dcfafb5fed1b86cc935ae80b305d7d9552f2772fac6cc5"
+    "sha256": "2c0b17f9a3a9a943460416d88ddce50e1b39300198264cf9818d176e2116636d"
   }
 ]
